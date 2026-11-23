@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ma pile à lire, selon mon mood</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style id="css">
+:root{--bg:#f7f1e8;--card:#fffaf3;--ink:#2b1d2e;--muted:#7a6a74;--plum:#6b2d5c;--plum2:#8f3f7a;--line:#e8dccd;--ok:#3f7d5a;--soft:#f1e4ef}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:640px;margin:0 auto;padding:22px 16px 80px}
+h1{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:30px;margin:0 0 2px;letter-spacing:-.01em}
+h2{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:20px;margin:28px 0 10px}
+.sub{color:var(--muted);margin:0 0 16px}
+.prog{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.prog .row{display:flex;justify-content:space-between;align-items:baseline}
+.big{font-family:Fraunces,serif;font-size:26px;font-weight:700;color:var(--plum)}
+.bar{height:10px;background:var(--soft);border-radius:99px;overflow:hidden;margin:10px 0 6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--plum),#c2649f);border-radius:99px;transition:width .4s}
+.small{font-size:13px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.reading .t{font-weight:600}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+button{font:inherit;cursor:pointer;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 13px;font-size:14px}
+button.pri{background:var(--plum);border-color:var(--plum);color:#fff}
+button.ghost{background:transparent}
+button:active{transform:scale(.97)}
+.tip{background:#fff3d9;border:1px solid #f0dca8;border-radius:12px;padding:9px 12px;font-size:13px;margin-bottom:8px}
+.moods{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mood{text-align:left;border-radius:14px;padding:12px;background:var(--card);display:flex;flex-direction:column;gap:2px}
+.mood .e{font-size:22px}.mood .l{font-weight:600}.mood .c{font-size:12px;color:var(--muted)}
+.mood.on{border-color:var(--plum);box-shadow:0 0 0 2px var(--plum) inset}
+.mood:disabled{opacity:.45}
+.surprise{grid-column:1/-1;text-align:center;background:var(--plum);color:#fff;border-color:var(--plum);font-weight:600;padding:12px}
+.pick{margin-top:12px;background:linear-gradient(160deg,#fff,#f6e7f1);border:1px solid #e3c9dc;border-radius:18px;padding:18px;animation:pop .3s ease}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+.pick .k{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--plum2);font-weight:600}
+.pick .t{font-family:Fraunces,serif;font-size:23px;font-weight:700;margin:4px 0 2px;line-height:1.2}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
+summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;justify-content:space-between;font-weight:600}
+summary::-webkit-details-marker{display:none}
+.list{padding:0 8px 8px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:10px 6px}
+.item .t{font-weight:500}.item .a{font-size:12.5px;color:var(--muted)}
+.item.done .t{text-decoration:line-through;color:var(--muted)}
+.badge{font-size:11.5px;padding:3px 8px;border-radius:99px;background:var(--soft);color:var(--plum);white-space:nowrap}
+.badge.done{background:#e3f1e8;color:var(--ok)}.badge.lock{background:#eee;color:#777}.badge.reading{background:#fde9c8;color:#8a5a00}
+.sheet-bg{position:fixed;inset:0;background:rgba(30,15,30,.35);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet{background:var(--card);width:100%;max-width:640px;border-radius:20px 20px 0 0;padding:20px 18px 28px;animation:up .2s ease}
+@keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.sheet .t{font-family:Fraunces,serif;font-size:21px;font-weight:700}
+.sheet .col{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.sheet .col button{border-radius:12px;padding:11px;text-align:left}
+select,input{font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;width:100%}
+.form{padding:0 14px 14px;display:flex;flex-direction:column;gap:8px}
+.save{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:12.5px;padding:6px 12px;border-radius:99px;opacity:0;transition:opacity .3s;pointer-events:none}
+.save.show{opacity:.9}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:12px}.opt{text-align:left;border-radius:12px;padding:12px 14px;font-size:15px;background:#fff}.opt:hover{border-color:var(--plum)}.qbar{height:5px;background:#ecd9e7;border-radius:99px;overflow:hidden;margin:8px 0 4px}.qbar i{display:block;height:100%;background:var(--plum);transition:width .3s}.moodres{font-family:Fraunces,serif;font-size:26px;font-weight:700;color:var(--plum);margin-top:2px}.why{margin-top:10px;font-size:14px;font-style:italic;color:#5a4a55}
+.empty{color:var(--muted);font-size:14px;padding:4px 2px}
+</style></head><body><div id="root"></div>
+<script type="application/json" id="state">{"v": 1, "books": [{"id": "onyx", "t": "Onyx Storm", "a": "Rebecca Yarros", "m": "fantasy", "s": "reading", "n": "À 37 % : lis-le en journée, par petites sessions", "after": null}, {"id": "thresh", "t": "Threshing Day", "a": "Rebecca Yarros", "m": "fantasy", "s": "todo", "n": "Novella courte (#3.5)", "after": "onyx"}, {"id": "subtle", "t": "The Subtle Art of Not Giving a F*ck", "a": "Mark Manson", "m": "reflexion", "s": "reading", "n": "À environ 39 %", "after": null}, {"id": "chat", "t": "Le Chat du bibliothécaire : Théâtre macabre", "a": "", "m": "captivant", "s": "reading", "n": "Déjà commencé", "after": null}, {"id": "rel10", "t": "Releasing 10", "a": "Chloe Walsh", "m": "romance", "s": "todo", "n": "", "after": null}, {"id": "poppies", "t": "Sea of Poppies", "a": "Amitav Ghosh", "m": "fresque", "s": "todo", "n": "Tome 1 de la trilogie Ibis", "after": null}, {"id": "attn", "t": "Attention Span", "a": "Gloria Mark", "m": "reflexion", "s": "todo", "n": "", "after": null}, {"id": "idiots", "t": "Surrounded by Idiots", "a": "Thomas Erikson", "m": "reflexion", "s": "todo", "n": "", "after": null}, {"id": "hooked", "t": "Hooked", "a": "Asako Yuzuki", "m": "captivant", "s": "todo", "n": "", "after": null}, {"id": "lightlark", "t": "Lightlark", "a": "Alex Aster", "m": "fantasy", "s": "todo", "n": "", "after": null}, {"id": "pillars", "t": "The Pillars of the Earth", "a": "Ken Follett", "m": "fresque", "s": "todo", "n": "Environ 1000 pages : idéal pour les vacances", "after": null}, {"id": "alch", "t": "Alchemised", "a": "SenLinYu", "m": "fantasy", "s": "todo", "n": "Fantasy sombre et longue", "after": null}, {"id": "allin", "t": "All In", "a": "Jennifer Lynn Barnes", "m": "captivant", "s": "todo", "n": "The Naturals, tome 3", "after": null}, {"id": "badblood", "t": "Bad Blood", "a": "Jennifer Lynn Barnes", "m": "captivant", "s": "todo", "n": "The Naturals, tome 4", "after": "allin"}, {"id": "thate", "t": "Twisted Hate", "a": "Ana Huang", "m": "romance", "s": "todo", "n": "Twisted, tome 3", "after": null}, {"id": "tlies", "t": "Twisted Lies", "a": "Ana Huang", "m": "romance", "s": "todo", "n": "Twisted, tome 4 (mieux après Twisted Hate)", "after": "thate"}, {"id": "soeur", "t": "La Sœur du Soleil", "a": "Lucinda Riley", "m": "fresque", "s": "todo", "n": "Les Sept Sœurs, tome 6", "after": null}, {"id": "rmafia", "t": "Russian Mafia", "a": "Emma Bardio", "m": "romance", "s": "todo", "n": "", "after": null}, {"id": "tigre", "t": "Triste Tigre", "a": "Neige Sinno", "m": "emotion", "s": "todo", "n": "Sujet très dur", "after": null}, {"id": "prom1", "t": "Ces promesses qu'on croyait éternelles, tome 1", "a": "", "m": "romance", "s": "todo", "n": "", "after": null}, {"id": "prom2", "t": "Ces promesses qu'on croyait éternelles, tome 2", "a": "", "m": "romance", "s": "todo", "n": "", "after": "prom1"}, {"id": "pijama", "t": "El niño con el pijama de rayas", "a": "John Boyne", "m": "emotion", "s": "todo", "n": "", "after": null}, {"id": "estrellas", "t": "Cuando no quedan más estrellas que contar", "a": "María Martínez", "m": "romance", "s": "todo", "n": "", "after": null}, {"id": "maison", "t": "La Maison aux ailes déployées", "a": "Olivia Wildenstein", "m": "fantasy", "s": "todo", "n": "Romantasy, Le Royaume des Corbeaux #1", "after": null}, {"id": "penelope", "t": "Pénélope, Reine d'Ithaque", "a": "Claire North", "m": "fantasy", "s": "todo", "n": "Mythologie grecque", "after": null}, {"id": "girl", "t": "Girl in Pieces", "a": "Kathleen Glasgow", "m": "emotion", "s": "todo", "n": "Sujets difficiles", "after": null}, {"id": "spanish", "t": "The Spanish Love Deception", "a": "Elena Armas", "m": "leger", "s": "todo", "n": "Comédie romantique, parfaite pour souffler", "after": null}, {"id": "rightmove", "t": "The Right Move", "a": "Liz Tomforde", "m": "leger", "s": "todo", "n": "Romance sportive légère", "after": null}, {"id": "restore", "t": "Restore Me", "a": "Tahereh Mafi", "m": "captivant", "s": "todo", "n": "Shatter Me, tome 4", "after": null}, {"id": "evelyn", "t": "Les Sept Maris d'Evelyn Hugo", "a": "Taylor Jenkins Reid", "m": "captivant", "s": "todo", "n": "", "after": null}, {"id": "circe", "t": "Circé", "a": "Madeline Miller", "m": "fantasy", "s": "todo", "n": "Mythologie grecque", "after": null}, {"id": "fuite", "t": "La Fuite dans les ténèbres", "a": "S. Ash", "m": "fantasy", "s": "todo", "n": "", "after": null}, {"id": "seigneur", "t": "Seigneur des Neiges et des Ombres", "a": "Sarah Ash", "m": "fantasy", "s": "todo", "n": "Les Larmes d'Artamon #1", "after": null}, {"id": "jours", "t": "Tous nos jours parfaits", "a": "Jennifer Niven", "m": "emotion", "s": "todo", "n": "Sujets difficiles", "after": null}, {"id": "born", "t": "Born to Run", "a": "Christopher McDougall", "m": "reflexion", "s": "todo", "n": "Course à pied et aventure", "after": null}, {"id": "ecureuils", "t": "Les Écureuils de Central Park sont tristes le lundi", "a": "Katherine Pancol", "m": "leger", "s": "todo", "n": "", "after": null}, {"id": "hunger", "t": "The Hunger Games", "a": "Suzanne Collins", "m": "captivant", "s": "todo", "n": "Rapide à lire", "after": null}, {"id": "manteaux", "t": "Les Manteaux de Gloire", "a": "Sebastien de Castell", "m": "fantasy", "s": "todo", "n": "Cape et épée avec humour", "after": null}, {"id": "levi", "t": "Si c'est un homme", "a": "Primo Levi", "m": "emotion", "s": "todo", "n": "", "after": null}, {"id": "brooks", "t": "How to Know a Person", "a": "David Brooks", "m": "reflexion", "s": "todo", "n": "", "after": null}, {"id": "estee", "t": "L'héritage d'Estée", "a": "Soraya M. Lane", "m": "fresque", "s": "todo", "n": "Saga familiale émouvante", "after": null}, {"id": "goriot", "t": "Le Père Goriot", "a": "Honoré de Balzac", "m": "fresque", "s": "todo", "n": "Classique", "after": null}, {"id": "swear", "t": "Say You Swear", "a": "Meagan Brandy", "m": "romance", "s": "todo", "n": "Boys of Avix #1", "after": null}, {"id": "ouabh", "t": "Once Upon a Broken Heart", "a": "Stephanie Garber", "m": "fantasy", "s": "todo", "n": "Trilogie rose, tome 1", "after": null}, {"id": "ballad", "t": "The Ballad of Never After", "a": "Stephanie Garber", "m": "fantasy", "s": "todo", "n": "Tome 2", "after": "ouabh"}, {"id": "curse", "t": "A Curse for True Love", "a": "Stephanie Garber", "m": "fantasy", "s": "todo", "n": "Tome 3", "after": "ballad"}]}</script>
+<script id="app">
+(function(){
+var MOODS=[
+{id:'leger',l:'Léger & feel-good',e:'🌸',h:'Pour souffler et sourire'},
+{id:'romance',l:'Romance',e:'💕',h:'Papillons garantis'},
+{id:'captivant',l:'Captivant',e:'🔥',h:'Impossible à lâcher'},
+{id:'fantasy',l:'Évasion fantasy',e:'🗺️',h:'Partir très loin'},
+{id:'fresque',l:'Grande fresque',e:'🏰',h:'Pour les longues périodes calmes'},
+{id:'emotion',l:'Émotion forte',e:'🖤',h:'Prévois les mouchoirs'},
+{id:'reflexion',l:'Réflexion',e:'💭',h:'Apprendre, comprendre'}];
+var STATE_KEY='tbr-mood-v1';
+// [langue, longueur] : fr/en/es/x ; s court, m moyen, l long
+var META={onyx:'en l',thresh:'en s',subtle:'en s',chat:'fr m',rel10:'en l',poppies:'en l',attn:'en m',idiots:'en m',hooked:'en m',lightlark:'en m',pillars:'en l',alch:'en l',allin:'en m',badblood:'en m',thate:'en m',tlies:'en m',soeur:'fr l',rmafia:'x m',tigre:'fr m',prom1:'fr m',prom2:'fr m',pijama:'es s',estrellas:'es m',maison:'fr m',penelope:'fr m',girl:'en m',spanish:'en m',rightmove:'en m',restore:'en m',evelyn:'fr m',circe:'fr m',fuite:'fr m',seigneur:'fr l',jours:'fr m',born:'en m',ecureuils:'fr m',hunger:'en s',manteaux:'fr m',levi:'fr s',brooks:'en m',estee:'fr m',goriot:'fr m',swear:'en m',ouabh:'en m',ballad:'en m',curse:'en m'};
+function meta(b){var x=(META[b.id]||'x m').split(' ');return{lang:x[0],len:x[1]}}
+var QPOOL=[
+{q:'Choisis une boisson.',o:[{l:'☕ Un café noir bien serré',s:{captivant:2,reflexion:1}},{l:'🍫 Un chocolat chaud avec chantilly',s:{leger:2,romance:2}},{l:'🍵 Un thé qui fume encore',s:{fresque:2,reflexion:1,emotion:1}},{l:'🧃 Une limonade glacée',s:{leger:2,captivant:1}},{l:'🫖 Une infusion dont personne ne connaît la recette',s:{fantasy:3}}]},
+{q:'Quel temps fait-il derrière ta fenêtre ?',o:[{l:'🌧️ De la pluie contre la vitre',s:{emotion:2,fresque:1,romance:1}},{l:'☀️ Un grand soleil',s:{leger:3}},{l:'⛈️ Un orage qui gronde',s:{captivant:3}},{l:'🌫️ Un brouillard épais',s:{fantasy:2,captivant:1}},{l:'❄️ Les premiers flocons',s:{fantasy:1,romance:1,fresque:1}}]},
+{q:'Choisis une couleur.',o:[{l:'🔴 Rouge',s:{romance:2,captivant:1}},{l:'🟣 Violet',s:{fantasy:3}},{l:'🔵 Bleu nuit',s:{emotion:2,reflexion:1}},{l:'🟡 Jaune',s:{leger:3}},{l:'🟤 Ambre',s:{fresque:3}},{l:'🟢 Vert sauge',s:{reflexion:2,leger:1}}]},
+{q:'Choisis un son.',o:[{l:'🎻 Un violon au loin',s:{emotion:2,fresque:1}},{l:'🔥 Un feu qui crépite',s:{fresque:1,romance:1,fantasy:1}},{l:'🌊 Des vagues',s:{leger:1,reflexion:2}},{l:'🦉 Un hibou en pleine nuit',s:{captivant:2,fantasy:1}},{l:'😂 Un fou rire entre amis',s:{leger:3}}]},
+{q:'Il te faut un snack.',o:[{l:'🍿 Du popcorn',s:{captivant:2}},{l:'🍓 Des fraises',s:{romance:2}},{l:'🧁 Un cupcake',s:{leger:2}},{l:'🧀 Un plateau de fromages',s:{fresque:2,reflexion:1}},{l:'🍫 Un carré de chocolat noir',s:{emotion:2}}]},
+{q:'Tu trouves un objet dans ta poche. C\'est…',o:[{l:'🔑 Une clé que tu n\'as jamais vue',s:{captivant:3}},{l:'💌 Une lettre sans signature',s:{romance:2,emotion:1}},{l:'🪶 Une plume dorée',s:{fantasy:2,fresque:1}},{l:'📝 Une liste de choses à faire',s:{reflexion:2}},{l:'🎟️ Un ticket de concert',s:{leger:2}}]},
+{q:'Choisis un animal.',o:[{l:'🐈 Un chat',s:{leger:1,reflexion:1}},{l:'🐺 Un loup',s:{captivant:2,fantasy:1}},{l:'🦢 Un cygne',s:{romance:2,emotion:1}},{l:'🦉 Une chouette',s:{reflexion:2,fresque:1}},{l:'🦋 Un papillon',s:{fantasy:1,leger:1,romance:1}}]},
+{q:'Ton moment préféré de la journée ?',o:[{l:'🌅 L\'aube',s:{reflexion:2}},{l:'🌞 Midi pile',s:{leger:2}},{l:'🌇 Le coucher de soleil',s:{romance:2,emotion:1}},{l:'🌙 Minuit',s:{captivant:2,fantasy:1}}]},
+{q:'Tu pars en voyage. Comment ?',len:1,o:[{l:'🚲 À vélo',len:'s',s:{leger:1}},{l:'🚆 En train de nuit',len:'m',s:{romance:1,captivant:1}},{l:'⛵ En voilier, pour une longue traversée',len:'l',s:{fresque:2}},{l:'🐉 Sur le dos d\'un dragon',len:'m',s:{fantasy:3}}]},
+{q:'Où fais-tu la sieste ?',len:1,o:[{l:'🌳 Dans un hamac',len:'s',s:{leger:2}},{l:'🏛️ Dans une immense bibliothèque ancienne',len:'l',s:{fresque:2,reflexion:1}},{l:'🛋️ Sur un canapé, sous un plaid',len:'m',s:{romance:2}},{l:'🌲 Dans une clairière qui scintille',len:'m',s:{fantasy:3}}]},
+{q:'Combien de bougies allumes-tu ?',len:1,o:[{l:'🕯️ Une seule',len:'s',s:{emotion:1}},{l:'🕯️🕯️ Cinq, c\'est bien',len:'m',s:{romance:1}},{l:'🔥 Cent. Minimum.',len:'l',s:{fantasy:1,fresque:1}}]},
+{q:'Ce soir, tu te téléportes…',lng:1,o:[{l:'🥐 Dans un café à Paris',lang:'fr'},{l:'🎡 Dans une rue de Londres',lang:'en'},{l:'🌞 Sur une place à Séville',lang:'es'},{l:'🗺️ Dans une ville qui n\'existe sur aucune carte',s:{fantasy:1}}]}];
+var TAG={leger:'Tu as besoin de légèreté, de sourire et de rien de compliqué 🌸',romance:'Ton cœur réclame des papillons, même si tu ne le savais pas 💕',captivant:'Tu as envie qu\'un livre t\'empêche de dormir 🔥',fantasy:'Le monde réel ne te suffit pas aujourd\'hui : il te faut de la magie 🗺️',fresque:'Tu es prête pour une grande histoire qui t\'emporte longtemps 🏰',emotion:'Tu as besoin d\'un livre qui te remue vraiment 🖤',reflexion:'Ton cerveau a faim : il veut comprendre et apprendre 💭'};
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x}return a}
+function makeQuiz(){
+ var lenQ=shuffle(QPOOL.filter(function(q){return q.len}))[0],lngQ=QPOOL.filter(function(q){return q.lng})[0];
+ var rest=shuffle(QPOOL.filter(function(q){return !q.len&&!q.lng})).slice(0,4);
+ return shuffle(rest.concat([lenQ])).concat([lngQ]).map(function(q){return{q:q.q,o:shuffle(q.o)}});
+}
+function runQuiz(){
+ var ms={},len=[],lang=null,rs=[];MOODS.forEach(function(m){ms[m.id]=0});
+ ui.ans.forEach(function(ai,qi){var o=ui.qs[qi].o[ai];for(var k in (o.s||{}))ms[k]+=o.s[k];if(o.len)len.push(o.len);if(o.lang)lang=o.lang;});
+ var top=MOODS.slice().sort(function(a,b){return ms[b.id]-ms[a.id]})[0].id;
+ var want=len.length?len[0]:null;
+ var LB={s:{s:3,m:1,l:-3},m:{s:1,m:2,l:-1},l:{s:-1,m:1,l:3}};
+ var sc=pool(null).map(function(b){var mt=meta(b),v=ms[b.m]*3;
+  if(want)v+=LB[want][mt.len];
+  if(lang){if(mt.lang===lang)v+=5;else if(mt.lang!=='x')v-=8}
+  return{id:b.id,v:v+Math.random()*1.5}}).sort(function(a,b){return b.v-a.v});
+ ui.res={mood:top,ids:sc.map(function(x){return x.id}),i:0,why:''};
+ var f=sc.length&&B(sc[0].id);var LN={fr:'français',en:'anglais',es:'espagnol'};if(f&&lang&&meta(f).lang!==lang&&meta(f).lang!=='x')ui.res.why+=' (Pas de livre de ce mood en '+LN[lang]+' dans ta liste, celui-ci est en '+LN[meta(f).lang]+'.)';else if(f&&f.m!==top)ui.res.why+=' (Aucun livre « '+M(top).l+' » ne correspond à tous tes critères, alors voici le plus proche.)';
+}
+var state=JSON.parse(document.getElementById('state').textContent);
+var CSS=document.getElementById('css').textContent, APP=document.getElementById('app').textContent;
+var api=null, ui={mood:null,pick:null,sheet:null,open:{},q:null,ans:[],res:null};
+function M(id){for(var i=0;i<MOODS.length;i++)if(MOODS[i].id===id)return MOODS[i];return MOODS[0]}
+function B(id){for(var i=0;i<state.books.length;i++)if(state.books[i].id===id)return state.books[i];return null}
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function fin(b){return b.s==='done'||b.s==='dnf'}
+function locked(b){if(!b.after)return false;var p=B(b.after);return p&&!fin(p)}
+function avail(b){return b.s==='todo'&&!locked(b)}
+function pool(m){return state.books.filter(function(b){return avail(b)&&(!m||b.m===m)})}
+function buildDoc(){
+ var j=JSON.stringify(state).replace(/</g,'\\u003c');
+ var S='scr'+'ipt';
+ return '<!DOCTYPE html>\n<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ma pile à lire, selon mon mood</title>'+
+ '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">'+
+ '<style id="css">'+CSS+'</style></head><body><div id="root"></div>\n<'+S+' type="application/json" id="state">'+j+'</'+S+'>\n<'+S+' id="app">'+APP+'</'+S+'></body></html>';
+}
+var timer=null;
+function toast(msg){var el=document.getElementById('save');if(!el)return;el.textContent=msg;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove('show')},1600)}
+function save(){
+ try{localStorage.setItem(STATE_KEY,JSON.stringify(state))}catch(e){}
+ if(!api){toast('Enregistré sur cet appareil ✓');return}
+ clearTimeout(timer);
+ timer=setTimeout(function(){
+  api.publish(buildDoc()).then(function(){},function(e){
+   var c=e&&(e.code||e.name||e.message)||'';
+   if(/conflict/i.test(c))return;
+   api=null;toast('Enregistré sur cet appareil ✓');
+  });
+ },900);
+ toast('Enregistré ✓');
+}
+function setStatus(id,s){var b=B(id);if(!b)return;b.s=s;ui.sheet=null;if(ui.pick===id&&s!=='todo')ui.pick=null;if(ui.res&&s==='reading')ui.res=null;save();render()}
+function pickFrom(m){var p=pool(m);if(ui.pick&&p.length>1)p=p.filter(function(b){return b.id!==ui.pick});if(!p.length){ui.pick=null;render();return}ui.pick=p[Math.floor(Math.random()*p.length)].id;render()}
+window._tbr={
+ quiz:function(){ui.qs=makeQuiz();ui.q=0;ui.ans=[];ui.res=null;ui.pick=null;render()},
+ ans:function(i){ui.ans[ui.q]=i;if(ui.q<ui.qs.length-1){ui.q++;render()}else{ui.q=null;runQuiz();ui.think=true;render();setTimeout(function(){ui.think=false;render()},1300)}},
+ back:function(){if(ui.q>0){ui.q--;ui.ans.length=ui.q}render()},
+ quit:function(){ui.q=null;ui.ans=[];render()},
+ next:function(){ui.res.i=(ui.res.i+1)%ui.res.ids.length;render()},
+ mood:function(m){ui.mood=m;ui.res=null;ui.q=null;pickFrom(m)},
+ again:function(){pickFrom(ui.mood)},
+ closePick:function(){ui.pick=null;ui.mood=null;render()},
+ start:function(id){setStatus(id,'reading')},
+ set:function(id,s){setStatus(id,s)},
+ sheet:function(id){ui.sheet=id;render()},
+ close:function(e){if(!e||e.target===e.currentTarget){ui.sheet=null;render()}},
+ chMood:function(id,m){var b=B(id);if(b){b.m=m;save();render()}},
+ del:function(id){state.books=state.books.filter(function(b){return b.id!==id});ui.sheet=null;save();render()},
+ tog:function(m,el){ui.open[m]=el.open},
+ add:function(){var t=document.getElementById('nt').value.trim();if(!t)return;var a=document.getElementById('na').value.trim(),m=document.getElementById('nm').value;
+  state.books.push({id:'u'+Date.now(),t:t,a:a,m:m,s:'todo',n:'',after:null});save();render()}
+};
+function bookMeta(b){var x=[];if(b.a)x.push(esc(b.a));return x.join(' · ')}
+function badge(b){
+ if(b.s==='done')return '<span class="badge done">Lu ✓</span>';
+ if(b.s==='dnf')return '<span class="badge done">Abandonné</span>';
+ if(b.s==='reading')return '<span class="badge reading">En cours</span>';
+ if(locked(b))return '<span class="badge lock">🔒 Après « '+esc(B(b.after).t)+' »</span>';
+ return '';
+}
+function render(){
+ var tot=state.books.length,done=state.books.filter(fin).length,left=tot-done,pct=tot?Math.round(done/tot*100):0;
+ var reading=state.books.filter(function(b){return b.s==='reading'});
+ var h='<div class="wrap"><h1>Ma pile à lire</h1><p class="sub">Choisis ton mood, je choisis le livre.</p>';
+ h+='<div class="prog"><div class="row"><span><span class="big">'+done+'</span> / '+tot+' terminés</span><span class="small">'+pct+' %</span></div><div class="bar"><i style="width:'+pct+'%"></i></div><div class="small">'+(left?'Encore <b>'+left+'</b> livre'+(left>1?'s':'')+' avant d\'avoir le droit d\'en racheter 🛍️':'Liste terminée ! Tu as le droit de racheter des livres 🎉')+'</div></div>';
+ h+='<h2>En cours</h2>';
+ if(reading.length>2)h+='<div class="tip">Astuce : 2 livres en même temps maximum, un « lourd » et un « léger ». Finis-en un avant d\'en commencer un autre 😉</div>';
+ if(!reading.length)h+='<div class="empty">Aucun livre en cours. Pioche-en un ci-dessous !</div>';
+ reading.forEach(function(b){var m=M(b.m);h+='<div class="card reading"><div class="t">'+m.e+' '+esc(b.t)+'</div><div class="small">'+bookMeta(b)+(b.n?' · '+esc(b.n):'')+'</div><div class="btns"><button class="pri" onclick="_tbr.set(\''+b.id+'\',\'done\')">Fini ✓</button><button onclick="_tbr.set(\''+b.id+'\',\'todo\')">Mettre en pause</button><button class="ghost" onclick="_tbr.set(\''+b.id+'\',\'dnf\')">Abandonner</button></div></div>'});
+ h+='<h2>Quel livre maintenant ?</h2>';
+ if(ui.think){h+='<div class="pick" style="text-align:center"><div class="t">🔮 J\'analyse ton âme de lectrice…</div></div>';}else if(ui.q!==null){
+  var Q=ui.qs[ui.q];
+  h+='<div class="pick quiz"><div class="k">Question '+(ui.q+1)+' / '+ui.qs.length+'</div><div class="qbar"><i style="width:'+Math.round(ui.q/ui.qs.length*100)+'%"></i></div><div class="t">'+Q.q+'</div><div class="opts">';
+  Q.o.forEach(function(o,i){h+='<button class="opt" onclick="_tbr.ans('+i+')">'+o.l+'</button>'});
+  h+='</div><div class="btns">'+(ui.q>0?'<button class="ghost" onclick="_tbr.back()">← Retour</button>':'')+'<button class="ghost" onclick="_tbr.quit()">Annuler</button></div></div>';
+ }else if(ui.res){
+  var rb=B(ui.res.ids[ui.res.i]),tm=M(ui.res.mood);
+  h+='<div class="pick"><div class="k">Ton mood du jour</div><div class="moodres">'+tm.e+' '+tm.l+'</div><div class="why">'+TAG[ui.res.mood]+'</div>';
+  if(rb){var rm=M(rb.m);h+='<div class="k" style="margin-top:14px">Je te conseille</div><div class="t">'+esc(rb.t)+'</div><div class="small">'+rm.e+' '+rm.l+(rb.a?' · '+esc(rb.a):'')+'</div>'+(rb.n?'<div class="small" style="margin-top:4px">'+esc(rb.n)+'</div>':'')+(ui.res.why?'<div class="small" style="margin-top:8px">'+esc(ui.res.why)+'</div>':'');
+   if(reading.length>=2)h+='<div class="tip" style="margin-top:10px">Tu as déjà '+reading.length+' livres en cours. Pense à en finir un avant de commencer celui-ci 😉</div>';
+   h+='<div class="btns"><button class="pri" onclick="_tbr.start(\''+rb.id+'\')">Je le commence 📖</button>'+(ui.res.ids.length>1?'<button onclick="_tbr.next()">Autre suggestion</button>':'')+'<button class="ghost" onclick="_tbr.quiz()">Refaire le quiz</button></div>';
+  }else h+='<div class="empty" style="margin-top:10px">Plus aucun livre disponible… tu as tout lu ! 🎉</div>';
+  h+='</div>';
+ }else{
+  h+='<div class="pick"><div class="t">Tu ne sais pas quoi lire ?</div><div class="small">6 questions un peu bizarres. Réponds à l\'instinct, sans réfléchir : je devine ton mood et je choisis le livre parfait dans ta liste. Les questions changent à chaque fois.</div><div class="btns"><button class="pri" onclick="_tbr.quiz()">Commencer le quiz ✨</button></div></div>';
+ }
+ h+='<details style="margin-top:10px" '+(ui.open._grid?'open':'')+' ontoggle="_tbr.tog(\'_grid\',this)"><summary><span>Ou choisis ton mood toi-même</span></summary><div class="moods" style="padding:0 10px 10px">';
+ MOODS.forEach(function(m){var n=pool(m.id).length;h+='<button class="mood'+(ui.mood===m.id?' on':'')+'" '+(n?'':'disabled')+' onclick="_tbr.mood(\''+m.id+'\')"><span class="e">'+m.e+'</span><span class="l">'+m.l+'</span><span class="c">'+m.h+' · '+n+' dispo</span></button>'});
+ h+='<button class="surprise" onclick="_tbr.mood(null)">🎲 Surprends-moi</button></div></details>';
+ if(ui.pick){var p=B(ui.pick);if(p){var pm=M(p.m);h+='<div class="pick"><div class="k">'+pm.e+' '+pm.l+'</div><div class="t">'+esc(p.t)+'</div><div class="small">'+bookMeta(p)+'</div>'+(p.n?'<div class="small" style="margin-top:6px">'+esc(p.n)+'</div>':'')+'<div class="btns"><button class="pri" onclick="_tbr.start(\''+p.id+'\')">Je le commence 📖</button><button onclick="_tbr.again()">Un autre</button><button class="ghost" onclick="_tbr.closePick()">✕</button></div></div>'}}
+ h+='<h2>Toute ma liste</h2>';
+ MOODS.forEach(function(m){
+  var bs=state.books.filter(function(b){return b.m===m.id});if(!bs.length)return;
+  bs.sort(function(a,b){var r=function(x){return x.s==='reading'?0:x.s==='todo'?(locked(x)?2:1):3};return r(a)-r(b)});
+  var d=bs.filter(fin).length;
+  h+='<details '+(ui.open[m.id]?'open':'')+' ontoggle="_tbr.tog(\''+m.id+'\',this)"><summary><span>'+m.e+' '+m.l+'</span><span class="small">'+d+'/'+bs.length+'</span></summary><div class="list">';
+  bs.forEach(function(b){h+='<button class="item'+(fin(b)?' done':'')+'" onclick="_tbr.sheet(\''+b.id+'\')"><span><div class="t">'+esc(b.t)+'</div><div class="a">'+bookMeta(b)+'</div></span>'+badge(b)+'</button>'});
+  h+='</div></details>';
+ });
+ h+='<details><summary><span>➕ Ajouter un livre</span></summary><div class="form"><input id="nt" placeholder="Titre"><input id="na" placeholder="Auteur (facultatif)"><select id="nm">'+MOODS.map(function(m){return '<option value="'+m.id+'">'+m.e+' '+m.l+'</option>'}).join('')+'</select><button class="pri" onclick="_tbr.add()">Ajouter</button></div></details>';
+ h+='</div><div class="save" id="save"></div>';
+ if(ui.sheet){var b=B(ui.sheet);if(b){
+  h+='<div class="sheet-bg" onclick="_tbr.close(event)"><div class="sheet"><div class="t">'+esc(b.t)+'</div><div class="small">'+bookMeta(b)+(b.n?' · '+esc(b.n):'')+'</div><div class="col">';
+  if(locked(b))h+='<div class="tip">🔒 À lire après « '+esc(B(b.after).t)+' »</div>';
+  if(b.s!=='reading'&&!fin(b))h+='<button onclick="_tbr.set(\''+b.id+'\',\'reading\')">📖 Je le commence</button>';
+  if(b.s!=='done')h+='<button onclick="_tbr.set(\''+b.id+'\',\'done\')">✓ Je l\'ai fini</button>';
+  if(!fin(b))h+='<button onclick="_tbr.set(\''+b.id+'\',\'dnf\')">🚪 Abandonné (règle des 50 pages : ça compte comme traité)</button>';
+  if(b.s!=='todo')h+='<button onclick="_tbr.set(\''+b.id+'\',\'todo\')">↩︎ Remettre « à lire »</button>';
+  h+='<label class="small">Mood<select onchange="_tbr.chMood(\''+b.id+'\',this.value)">'+MOODS.map(function(m){return '<option value="'+m.id+'"'+(m.id===b.m?' selected':'')+'>'+m.e+' '+m.l+'</option>'}).join('')+'</select></label>';
+  h+='<button class="ghost" style="color:#a33" onclick="_tbr.del(\''+b.id+'\')">Retirer de la liste</button><button class="ghost" onclick="_tbr.close()">Fermer</button></div></div></div>';
+ }}
+ document.getElementById('root').innerHTML=h;
+}
+render();
+try{
+ if(window.claude&&typeof claude.use==='function'){
+  claude.use('artifact').then(function(a){api=a||null;if(!api)loadLocal()},function(){loadLocal()});
+ }else loadLocal();
+}catch(e){loadLocal()}
+function loadLocal(){try{var s=localStorage.getItem(STATE_KEY);if(s){state=JSON.parse(s);render()}}catch(e){}}
+})();
+</script></body></html>
